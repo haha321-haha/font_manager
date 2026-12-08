@@ -20,9 +20,11 @@ Render Chinese data charts cleanly in Python (`matplotlib` / `seaborn` / `pandas
 Import `chart_font_guard` directly from this skill's `scripts/` directory (works in any Python environment with `matplotlib`, without requiring `font_manager` to be pip-installed):
 
 ```python
+import os
 import sys
-# Replace with your actual path to the skills directory
-sys.path.insert(0, "~/.agents/skills/matplotlib-chinese-charts/scripts")
+
+# Adjust if installed into a project or another agent skills directory
+sys.path.insert(0, os.path.expanduser("~/.agents/skills/matplotlib-chinese-charts/scripts"))
 
 from chart_font_guard import setup_chinese_charts, safe_subplots, save_figure
 

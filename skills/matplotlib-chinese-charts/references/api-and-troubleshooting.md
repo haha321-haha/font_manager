@@ -5,9 +5,9 @@
 | 场景 | 推荐做法 | 原因 |
 |---|---|---|
 | 任意 Python / conda / venv 环境画图 | 直接导入 `scripts/chart_font_guard.py` | 零额外安装，内置 `Agg` 防堵塞、`safe_subplots`、`gc.collect()`、中文 + Emoji 回退、负号修复与主题锁字体 |
-| 在 `maxunproject` 环境复用已有 `font_manager` 包 | `from font_manager import setup_matplotlib_chinese_robust` | 已安装于 `/opt/anaconda3/envs/maxunproject/.../font_manager`（`2025-08-09` 版） |
+| 已 `pip install` 本仓库的项目 | `from font_manager import setup_matplotlib_chinese_robust, safe_matplotlib_figure` | `v1.2.2` 已统一 `emoji_fallback`、`Agg` 防堵塞、`safe_matplotlib_figure` 与逐字回退修复 |
 
-> 注意：`site-packages` 中已安装的 `font_manager`（Aug 9 版）包含 `setup_matplotlib_chinese_robust()` 与 `Agg` 强制后端，但不含源码目录 `2025-08-08` 的 `emoji_fallback` 参数；而源码目录 `GitHub上传专用文件夹/font_manager` 含 `emoji_fallback` 但未合并 `setup_matplotlib_chinese_robust`。本 skill 自带的 `scripts/chart_font_guard.py` 已将两者核心能力合二为一。
+> 说明：本 skill 自带的 `scripts/chart_font_guard.py` 可零依赖独立使用，与 `font_manager` 包（`v1.2.2`）共享同一套跨平台字体优先级、逐字回退与内存安全策略。
 
 ## 2. 常见卡死 / 乱码根因与修法
 

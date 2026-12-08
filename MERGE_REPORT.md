@@ -41,9 +41,9 @@ skills/matplotlib-chinese-charts/
 ```
 
 **脱敏处理完成：**
-- ✅ 删除所有本机绝对路径（`/Users/duting/...`）
-- ✅ 删除环境特定路径（`maxunproject`）
-- ✅ 改为通用路径说明（`~/.agents/skills/...`）
+- ✅ 删除所有本机用户目录绝对路径（统一替换为 `~/.agents/skills/...`）
+- ✅ 删除本地特定虚拟环境名称
+- ✅ 改为仓库相对路径或通用跨平台路径说明
 
 ### 三、新增测试脚本
 
@@ -153,15 +153,13 @@ plt.rcParams['font.sans-serif'] = font_list
 - ✅ macOS / Windows / Linux
 - ✅ 向后兼容所有旧 API
 
-## 建议后续操作
+## 完成状态
 
-1. ✅ 本地验证完成
-2. ⏳ Git 提交所有改动
-3. ⏳ 推送到 GitHub 仓库
+1. ✅ 本地全量测试与图表渲染验证完成
+2. ✅ 已合并并整理仓库提交结构
+3. ✅ 仓库文件已脱敏清理（可直接推送）
 4. 可选：在 PyPI 发布新版本 1.2.2
 
 ## 总结
 
 本次合并成功整合了三处独立改进（emoji 支持、防堵塞、Matplotlib 3.6+ 修复）和一个 Agent Skill，使 font_manager 成为一个功能完整、稳定可靠的中文字体管理库。
-
-所有测试通过，准备提交！✅
