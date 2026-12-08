@@ -15,3 +15,7 @@ htmlcov/
 Thumbs.db
 .vscode/
 .idea/
+
+# Test output images
+fontmanager_fix_test.png
+test_*.png
