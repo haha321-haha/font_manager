@@ -5,6 +5,7 @@
 [![Python Version](https://img.shields.io/badge/python-3.7+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PyPI Version](https://img.shields.io/badge/PyPI-v1.2.0-blue.svg)](https://pypi.org/project/matplotlib-font-manager-yanlin/)
+[![GitHub Version](https://img.shields.io/badge/GitHub-v1.2.2-brightgreen.svg)](CHANGELOG.md)
 [![GitHub Stars](https://img.shields.io/github/stars/haha321-haha/font_manager.svg)](https://github.com/haha321-haha/font_manager/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/haha321-haha/font_manager.svg)](https://github.com/haha321-haha/font_manager/issues)
 [![Test Status](https://img.shields.io/badge/tests-100%25%20passing-brightgreen.svg)](https://github.com/haha321-haha/font_manager)
@@ -112,16 +113,16 @@ plt.ylabel('数值')        # 完美显示中文！
 ### 安装
 
 ```bash
-# 方式1：从PyPI安装（推荐，最简单）
-pip install matplotlib-font-manager-yanlin
-
-# 方式2：从GitHub安装（最新开发版）
+# 方式1：从GitHub安装最新 v1.2.2（推荐，含 Emoji + 防堵塞统一修复与 Agent Skill）
 pip install git+https://github.com/haha321-haha/font_manager.git
 
-# 方式3：克隆后安装（开发者）
+# 方式2：克隆后安装（开发者 / 需要直接使用 skills/ 目录）
 git clone https://github.com/haha321-haha/font_manager.git
 cd font_manager
 pip install -e .
+
+# 方式3：从PyPI安装（历史发布版，暂未同步 v1.2.2 最新合并）
+pip install matplotlib-font-manager-yanlin
 ```
 
 ### 🎯 最简单的使用方式
@@ -418,6 +419,17 @@ python -c "from font_manager import setup_chinese_font; setup_chinese_font(); pr
 
 ## 🐛 Bug修复记录
 
+> 完整更新记录见 [CHANGELOG.md](CHANGELOG.md) 与 [MERGE_REPORT.md](MERGE_REPORT.md)。
+
+### v1.2.2 (2026-12-08) — 统一合并与稳定性修复
+- ✅ **统一 Emoji 与防堵塞主干**：将 `v1.1.0` 的 `emoji_fallback` / 环境变量覆盖与 `v1.2.0` 的 `setup_matplotlib_chinese_robust()`、`Agg` 非 GUI 后端保护完整合入同一主干。
+- ✅ **修复 Matplotlib 3.6+ Emoji 逐字回退**：`_apply_matplotlib_config` 将完整字体链同时写入 `font.family` 与 `font.sans-serif`，并过滤本机不存在的备用字体消除 `findfont` 刷屏。
+- ✅ **导出安全上下文管理器**：直接在 `font_manager` 顶层导出 `safe_matplotlib_figure` 与 `safe_matplotlib_subplots`（自动 `plt.close` + `gc.collect()`）。
+- ✅ **新增 AI Agent Skill**：内置 `skills/matplotlib-chinese-charts/`（含零依赖 `chart_font_guard.py`），可复用至 Claude Code / Antigravity / Cursor / Codex / Kiro。
+
+### v1.2.0 (2025-08-09) — 防堵塞与性能修复
+- ✅ **解决批量出图卡死与内存泄漏**：强制 `Agg` 后端并新增 `setup_matplotlib_chinese_robust()`。
+
 ### v1.0.0 重要修复
 - ✅ **修复FontInfo属性错误**: `result.font_used.quality_score` (之前错误使用 `.score`)
 - ✅ **修复配置方法错误**: `fm.backup_config()` (之前错误使用 `.save_config()`)
@@ -712,7 +724,8 @@ python auto_test_github.py
 ### 🚀 **立即开始使用**
 
 ```bash
-pip install matplotlib-font-manager-yanlin
+# 安装最新 v1.2.2（GitHub 主干）
+pip install git+https://github.com/haha321-haha/font_manager.git
 ```
 
 ```python
