@@ -1,5 +1,13 @@
 # 更新日志
 
+## [1.2.2] - 2026-12-08
+
+### 🔗 核心合并与稳定性修复
+- **统一 Emoji 与防堵塞主干**: 将 `v1.1.0` 的 `emoji_fallback` / `FM_EMOJI_FALLBACK` / `FM_EMOJI_COLOR` 完整合入 `v1.2.x` 主干，使 `setup_matplotlib_chinese` 与 `setup_matplotlib_chinese_robust` 均同时支持防卡死和 Emoji 后备。
+- **修复 Matplotlib 3.6+ 逐字回退失效**: `_apply_matplotlib_config` 将完整字体链同时写入 `font.family` 与 `font.sans-serif`，并过滤不存在的备用字体，解决混排 Emoji 时只读首字体导致方框的问题。
+- **导出安全上下文管理器**: 直接在 `font_manager` 顶层导出 `safe_matplotlib_figure` 与 `safe_matplotlib_subplots`，退出自动 `plt.close` 与 `gc.collect()`。
+- **新增 AI Agent Skill**: 在 `skills/matplotlib-chinese-charts/` 提供可直接复用的 Agent Skill（含独立无依赖 `chart_font_guard.py`）。
+
 ## [1.2.0] - 2025-08-09
 
 ### 🛠️ 重大修复：防堵塞和稳定性改进

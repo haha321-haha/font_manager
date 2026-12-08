@@ -108,6 +108,10 @@ class ConfigManager(LoggerMixin):
                     "Arial",
                     "Helvetica"
                 ],
+                # Emoji support configuration
+                "emoji_fallback": False,
+                "emoji_prefer_color": True,
+                "emoji_fonts": [],
                 "styles": {
                     "title": {
                         "font_size": 16,
@@ -159,7 +163,7 @@ class ConfigManager(LoggerMixin):
                 "cache_ttl": 3600,
                 "max_cache_size": 100
             },
-            "version": "1.0.0",
+            "version": "1.2.2",
             "created_at": time.time(),
             "updated_at": time.time()
         }
@@ -188,6 +192,7 @@ class ConfigManager(LoggerMixin):
             if not self.config_path.exists():
                 self.logger.info("配置文件不存在，使用默认配置")
                 self._config = self._default_config.copy()
+                self._apply_env_overrides()
                 self.save_config()  # 保存默认配置
             else:
                 # 读取配置文件
@@ -202,6 +207,7 @@ class ConfigManager(LoggerMixin):
                 
                 # 合并默认配置（处理新增的配置项）
                 self._config = self._merge_config(self._default_config, self._config)
+                self._apply_env_overrides()
                 
                 # 更新时间戳
                 self._last_modified = self.config_path.stat().st_mtime
@@ -323,6 +329,36 @@ class ConfigManager(LoggerMixin):
                 merged[key] = value
         
         return merged
+
+    def _apply_env_overrides(self):
+        """应用环境变量覆盖。"""
+        env_mappings = {
+            'FM_EMOJI_FALLBACK': 'font_config.emoji_fallback',
+            'FM_EMOJI_COLOR': 'font_config.emoji_prefer_color',
+        }
+        for env_var, config_key in env_mappings.items():
+            env_value = os.environ.get(env_var)
+            if env_value is not None:
+                try:
+                    bool_value = self._parse_bool_env(env_value)
+                    if bool_value is not None:
+                        self.set(config_key, bool_value)
+                        self.logger.info(f"环境变量覆盖: {env_var}={env_value} -> {config_key}={bool_value}")
+                    else:
+                        self.logger.warning(f"无效的环境变量值: {env_var}={env_value}，已忽略")
+                except Exception as e:
+                    self.logger.warning(f"处理环境变量失败: {env_var}={env_value} - {e}")
+
+    def _parse_bool_env(self, value: str) -> Optional[bool]:
+        """解析环境变量中的布尔值。"""
+        if not isinstance(value, str):
+            return None
+        value_lower = value.lower().strip()
+        if value_lower in ('true', '1', 'yes', 'on'):
+            return True
+        if value_lower in ('false', '0', 'no', 'off'):
+            return False
+        return None
     
     def get(self, key: str, default: Any = None) -> Any:
         """
@@ -459,6 +495,30 @@ class ConfigManager(LoggerMixin):
             bool: 是否设置成功
         """
         return self.set(f"font_config.styles.{element}", style)
+
+    def get_emoji_fallback(self) -> bool:
+        """获取emoji后备字体启用状态。"""
+        return self.get("font_config.emoji_fallback", False)
+
+    def set_emoji_fallback(self, enabled: bool) -> bool:
+        """设置emoji后备字体启用状态。"""
+        return self.set("font_config.emoji_fallback", enabled)
+
+    def get_emoji_prefer_color(self) -> bool:
+        """获取emoji颜色偏好。"""
+        return self.get("font_config.emoji_prefer_color", True)
+
+    def set_emoji_prefer_color(self, prefer_color: bool) -> bool:
+        """设置emoji颜色偏好。"""
+        return self.set("font_config.emoji_prefer_color", prefer_color)
+
+    def get_emoji_fonts(self) -> List[str]:
+        """获取已注册的emoji字体列表。"""
+        return self.get("font_config.emoji_fonts", [])
+
+    def set_emoji_fonts(self, fonts: List[str]) -> bool:
+        """设置已注册的emoji字体列表。"""
+        return self.set("font_config.emoji_fonts", fonts)
     
     def reset_to_default(self) -> bool:
         """

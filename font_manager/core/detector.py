@@ -436,6 +436,89 @@ class FontDetector(LoggerMixin):
         
         chinese_fonts = [font for font in fonts if font.supports_chinese]
         return self.rank_fonts(chinese_fonts)
+
+    def detect_emoji_fonts(self, force_rescan: bool = False) -> List[FontInfo]:
+        """检测系统emoji字体，按优先级排序。"""
+        start_time = time.time()
+        self.logger.info("开始检测emoji字体...")
+
+        emoji_candidates = self._get_emoji_font_candidates()
+        emoji_fonts = []
+        for priority, (font_name, font_path, is_color) in enumerate(emoji_candidates):
+            if os.path.exists(font_path):
+                try:
+                    if self.verify_font(font_path):
+                        font_info = FontInfo(
+                            name=font_name,
+                            path=font_path,
+                            family=font_name,
+                            style=FontStyle.NORMAL,
+                            weight=FontWeight.NORMAL,
+                            supports_chinese=False,
+                            quality_score=0.8 if is_color else 0.6,
+                            platform_priority=priority,
+                            file_size=get_file_size(Path(font_path)),
+                            version="",
+                            is_emoji=True,
+                            is_color_emoji=is_color,
+                            priority=priority,
+                        )
+                        emoji_fonts.append(font_info)
+                        self.logger.debug(f"找到emoji字体: {font_name} ({'彩色' if is_color else '黑白'})")
+                except Exception as e:
+                    self.logger.warning(f"处理emoji字体失败 {font_path}: {e}")
+
+        emoji_fonts.sort(key=lambda f: f.priority)
+        scan_time = time.time() - start_time
+        if emoji_fonts:
+            self.logger.info(f"emoji字体检测完成，找到 {len(emoji_fonts)} 个字体，耗时 {scan_time:.2f}秒")
+        else:
+            self.logger.warning(f"未找到emoji字体，耗时 {scan_time:.2f}秒")
+        return emoji_fonts
+
+    def _get_emoji_font_candidates(self) -> List[Tuple[str, str, bool]]:
+        """获取平台特定的emoji字体候选列表 (字体名称, 路径, 是否彩色)。"""
+        candidates = []
+        if self.platform == Platform.MACOS:
+            candidates.extend([
+                ("Apple Color Emoji", "/System/Library/Fonts/Apple Color Emoji.ttc", True),
+                ("Apple Color Emoji", "/Library/Fonts/Apple Color Emoji.ttc", True),
+            ])
+        elif self.platform == Platform.LINUX:
+            candidates.extend([
+                ("Noto Color Emoji", "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", True),
+                ("Noto Color Emoji", "/usr/share/fonts/noto/NotoColorEmoji.ttf", True),
+                ("Noto Emoji", "/usr/share/fonts/truetype/noto/NotoEmoji-Regular.ttf", False),
+                ("Noto Emoji", "/usr/share/fonts/noto/NotoEmoji-Regular.ttf", False),
+                ("Noto Emoji", "/usr/share/fonts/truetype/noto-emoji/NotoEmoji-Regular.ttf", False),
+            ])
+        elif self.platform == Platform.WINDOWS:
+            candidates.extend([
+                ("Segoe UI Emoji", "C:\\Windows\\Fonts\\seguiemj.ttf", True),
+                ("Segoe UI Symbol", "C:\\Windows\\Fonts\\seguisym.ttf", False),
+            ])
+
+        candidates.extend([
+            ("Noto Color Emoji", os.path.expanduser("~/.fonts/NotoColorEmoji.ttf"), True),
+            ("Noto Emoji", os.path.expanduser("~/.fonts/NotoEmoji-Regular.ttf"), False),
+            ("Noto Emoji", os.path.expanduser("~/Library/Fonts/NotoEmoji[wght].ttf"), False),
+            ("Noto Emoji", os.path.expanduser("~/Library/Fonts/NotoEmoji-Regular.ttf"), False),
+            ("Noto Color Emoji", "/usr/local/share/fonts/NotoColorEmoji.ttf", True),
+            ("Noto Emoji", "/usr/local/share/fonts/NotoEmoji-Regular.ttf", False),
+        ])
+        return candidates
+
+    def sort_emoji_fonts_by_preference(self, emoji_fonts: List[FontInfo], prefer_color: bool = True) -> List[FontInfo]:
+        """按颜色偏好对emoji字体排序。"""
+        if not emoji_fonts:
+            return emoji_fonts
+
+        def sort_key(font: FontInfo) -> Tuple[bool, int, str]:
+            if prefer_color:
+                return (not font.is_color_emoji, font.priority, font.name)
+            return (font.is_color_emoji, font.priority, font.name)
+
+        return sorted(emoji_fonts, key=sort_key)
     
     def clear_cache(self):
         """清除字体缓存"""

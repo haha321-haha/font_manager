@@ -56,6 +56,10 @@ class FontInfo:
     platform_priority: int = 0         # 平台优先级 (数字越小优先级越高)
     file_size: int = 0                 # 文件大小 (字节)
     version: str = ""                  # 字体版本
+    # Emoji support fields
+    is_emoji: bool = False             # 是否为emoji字体
+    is_color_emoji: bool = False       # 是否为彩色emoji字体
+    priority: int = 0                  # 字体优先级 (用于排序)
     
     def __post_init__(self):
         """数据验证"""
@@ -86,7 +90,10 @@ class FontInfo:
             'quality_score': self.quality_score,
             'platform_priority': self.platform_priority,
             'file_size': self.file_size,
-            'version': self.version
+            'version': self.version,
+            'is_emoji': self.is_emoji,
+            'is_color_emoji': self.is_color_emoji,
+            'priority': self.priority
         }
     
     @classmethod
@@ -102,7 +109,10 @@ class FontInfo:
             quality_score=data.get('quality_score', 0.0),
             platform_priority=data.get('platform_priority', 0),
             file_size=data.get('file_size', 0),
-            version=data.get('version', '')
+            version=data.get('version', ''),
+            is_emoji=data.get('is_emoji', False),
+            is_color_emoji=data.get('is_color_emoji', False),
+            priority=data.get('priority', 0)
         )
 
 
@@ -120,6 +130,10 @@ class FontSetupResult:
     errors: List[str] = field(default_factory=list)         # 错误信息
     setup_time: float = 0.0            # 设置耗时 (秒)
     platform: Platform = Platform.UNKNOWN # 检测到的平台
+    # Emoji support fields
+    emoji_fonts: List[str] = field(default_factory=list)    # 已注册的emoji字体列表
+    emoji_color_available: bool = False # 是否有彩色emoji可用
+    mplcairo_detected: bool = False    # 是否检测到mplcairo
     
     @property
     def has_warnings(self) -> bool:
@@ -148,7 +162,10 @@ class FontSetupResult:
             'warnings': self.warnings,
             'errors': self.errors,
             'setup_time': self.setup_time,
-            'platform': self.platform.value
+            'platform': self.platform.value,
+            'emoji_fonts': self.emoji_fonts,
+            'emoji_color_available': self.emoji_color_available,
+            'mplcairo_detected': self.mplcairo_detected
         }
 
 

@@ -34,6 +34,7 @@
 - [✨ 核心特性](#-核心特性)
 - [🚀 快速开始](#-快速开始)
 - [🎯 最简单的使用方式](#-最简单的使用方式)
+- [🤖 AI Agent Skill 复用](#-ai-agent-skill-复用)
 - [🆕 Emoji 后备字体支持](#-new-emoji-后备字体支持-v110)
 - [⚠️ 重要使用说明](#️-重要使用说明)
 - [🧪 快速验证](#-快速验证)
@@ -128,9 +129,15 @@ pip install -e .
 <div align="center">
 
 ```python
-# 🛡️ 推荐方法：健壮版一行代码解决（v1.2.0新增）
-from font_manager import setup_matplotlib_chinese_robust
-setup_matplotlib_chinese_robust()  # 防堵塞，智能缓存，一次设置永久生效
+# 🛡️ 推荐方法：健壮版一行代码解决（v1.2.2 已统一 Emoji 与防堵塞）
+from font_manager import setup_matplotlib_chinese_robust, safe_matplotlib_figure
+setup_matplotlib_chinese_robust(emoji_fallback=True, emoji_prefer_color=False)
+
+with safe_matplotlib_figure(figsize=(10, 6)) as fig:
+    ax = fig.add_subplot(111)
+    ax.plot([1, 2, 3], [-1, 4, 2])
+    ax.set_title('中文与负号测试 ✅')
+    fig.savefig('output.png', dpi=200, bbox_inches='tight')
 
 # 🎯 经典方法：一行代码解决中文显示问题
 from font_manager import setup_matplotlib_chinese
@@ -174,6 +181,26 @@ setup_matplotlib_chinese()
 ```
 
 **现在你的图表可以同时显示中文和emoji了！** 📊🎯🚀
+
+## 🤖 **AI Agent Skill 复用**
+
+如果你使用 Claude Code、Antigravity、Codex 等支持 Agent Skills 的编程助手，可以直接复用仓库内自带的 `skills/matplotlib-chinese-charts/`，让 AI 在每次帮你做 Python 数据可视化时自动遵循「`Agg` 防卡死、主题后锁字体、负号修复、`safe_subplots` 自动回收内存与逐字回退 Emoji」规范：
+
+```bash
+# 方式 1：软链到全局 Agent Skills 目录（推荐，跟随仓库更新）
+mkdir -p ~/.agents/skills
+ln -s "$(pwd)/skills/matplotlib-chinese-charts" ~/.agents/skills/matplotlib-chinese-charts
+
+# 方式 2：直接复制目录
+cp -R skills/matplotlib-chinese-charts ~/.agents/skills/
+```
+
+也可直接运行独立守护脚本自检本机可用字体与渲染效果（无需额外安装）：
+
+```bash
+python3 skills/matplotlib-chinese-charts/scripts/chart_font_guard.py --probe
+python3 skills/matplotlib-chinese-charts/scripts/chart_font_guard.py --test-chart /tmp/cn_chart_check.png --loops 5
+```
 
 ## ⚠️ **重要使用说明**
 

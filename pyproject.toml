@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "matplotlib-font-manager-yanlin"
-version = "1.0.0"
+version = "1.2.2"
 description = "一键解决matplotlib中文字体显示问题的智能字体管理库"
 readme = "README.md"
 license = {text = "MIT"}

@@ -20,13 +20,13 @@ def read_requirements():
 
 setup(
     name="matplotlib-font-manager",
-    version="1.0.0",
-    author="Your Name",
-    author_email="your.email@example.com",
+    version="1.2.2",
+    author="yanlin-haha",
+    author_email="yanlin.haha@example.com",
     description="一键解决matplotlib中文字体显示问题的智能字体管理库",
     long_description=read_readme(),
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/matplotlib-font-manager",
+    url="https://github.com/haha321-haha/font_manager",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -53,8 +53,8 @@ setup(
     },
     keywords="matplotlib, font, chinese, visualization, 中文字体, 数据可视化",
     project_urls={
-        "Bug Reports": "https://github.com/yourusername/matplotlib-font-manager/issues",
-        "Source": "https://github.com/yourusername/matplotlib-font-manager",
-        "Documentation": "https://github.com/yourusername/matplotlib-font-manager#readme",
+        "Bug Reports": "https://github.com/haha321-haha/font_manager/issues",
+        "Source": "https://github.com/haha321-haha/font_manager",
+        "Documentation": "https://github.com/haha321-haha/font_manager#readme",
     },
 )
