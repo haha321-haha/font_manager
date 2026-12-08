@@ -21,6 +21,7 @@ Import `chart_font_guard` directly from this skill's `scripts/` directory (works
 
 ```python
 import sys
+# Replace with your actual path to the skills directory
 sys.path.insert(0, "~/.agents/skills/matplotlib-chinese-charts/scripts")
 
 from chart_font_guard import setup_chinese_charts, safe_subplots, save_figure
@@ -45,14 +46,15 @@ with safe_subplots(figsize=(10, 5.5), dpi=200) as (fig, ax):
   - Pass `font_path=get_chinese_font_path()` to `WordCloud(...)`, since WordCloud ignores `plt.rcParams`.
 - **Batch rendering timeout guard** (POSIX main thread):
   - Wrap each chart step in `with render_timeout(30): ...` to prevent unexpected stalls.
-- **Native `font_manager` package** (if installed via `pip install matplotlib-font-manager-yanlin`):
-  - Can also use `from font_manager import setup_matplotlib_chinese_robust`; see [references/api-and-troubleshooting.md](references/api-and-troubleshooting.md) for API details, differences from `v1.1.0`, and edge-case fixes.
+- **Native `font_manager` package** (if installed via pip):
+  - Can also use `from font_manager import setup_matplotlib_chinese_robust`; see [references/api-and-troubleshooting.md](references/api-and-troubleshooting.md) for API details and edge-case fixes.
 
 ## Diagnostic CLI
 
 Run from shell to inspect system fonts or produce a self-check chart:
 
 ```bash
+# Replace with your actual path
 python3 ~/.agents/skills/matplotlib-chinese-charts/scripts/chart_font_guard.py --probe
 python3 ~/.agents/skills/matplotlib-chinese-charts/scripts/chart_font_guard.py --test-chart /tmp/cn_chart_check.png --loops 5
 ```

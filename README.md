@@ -734,3 +734,73 @@ setup_matplotlib_chinese()  # 一行代码，永久解决！
 **🌟 Star数量: ![GitHub stars](https://img.shields.io/github/stars/haha321-haha/font_manager.svg?style=social&label=Star)**
 
 </div>
+
+
+---
+
+## 🤖 AI Agent Skill 复用说明
+
+本仓库包含一个可供 AI Coding Agent 使用的 Skill：**matplotlib-chinese-charts**
+
+### 什么是 Agent Skill？
+
+Agent Skill 是为 AI 编程助手（如 Kiro IDE、Cursor 等）设计的可复用知识库，包含最佳实践、常见问题解决方案和实用脚本。
+
+### 如何使用本 Skill？
+
+#### 方法 1：直接复制（推荐）
+
+```bash
+# 复制到 AI Agent 的 skills 目录
+cp -r skills/matplotlib-chinese-charts ~/.agents/skills/
+```
+
+#### 方法 2：创建软链接
+
+```bash
+# 创建软链接（便于同步更新）
+ln -s "$(pwd)/skills/matplotlib-chinese-charts" ~/.agents/skills/matplotlib-chinese-charts
+```
+
+### Skill 包含内容
+
+- **SKILL.md** - AI Agent 可读的核心指南，包含：
+  - 中文图表渲染的核心规则
+  - 防止 GUI 卡死的最佳实践
+  - Emoji 显示修复方案
+  - 常见问题快速诊断
+
+- **scripts/chart_font_guard.py** - 独立脚本，零依赖使用：
+  ```python
+  from chart_font_guard import setup_chinese_charts, safe_subplots
+  setup_chinese_charts(emoji_fallback=True)
+  ```
+
+- **references/api-and-troubleshooting.md** - 详细排错速查表
+
+### 适用场景
+
+✅ 任何需要在 Python 中生成包含中文的数据图表的项目  
+✅ 修复 matplotlib 中文显示为方框（□□□）的问题  
+✅ 防止 macOS 上 matplotlib 批量渲染卡死  
+✅ 支持图表中 Emoji 正常显示（📊🎯🚀）  
+
+### 与 font_manager 包的关系
+
+- **Skill 是独立的**：可以在任何 Python 环境中使用 `chart_font_guard.py`，无需安装 font_manager
+- **兼容增强**：如果已安装 font_manager，可以使用 `setup_matplotlib_chinese_robust()` 获得更好的集成体验
+- **知识共享**：Skill 文档总结了 font_manager 开发中积累的所有踩坑经验
+
+### 验证安装
+
+```bash
+# 检测系统字体和后端配置
+python3 skills/matplotlib-chinese-charts/scripts/chart_font_guard.py --probe
+
+# 生成测试图表验证效果
+python3 skills/matplotlib-chinese-charts/scripts/chart_font_guard.py --test-chart /tmp/test.png --loops 5
+```
+
+如果测试图中文、负号、Emoji 均正常显示且无 `Missing-glyph warnings`，说明配置成功！
+
+---
